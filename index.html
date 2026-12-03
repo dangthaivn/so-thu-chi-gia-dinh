@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0068FF">
+<title>Sổ Thu Chi Gia Đình</title>
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="stylesheet" href="./styles.css">
+<link rel="icon" href="./icons/icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="./js/firebase-config.js"></script>
+</head>
+<body>
+
+<!-- ===== ĐĂNG NHẬP ===== -->
+<div id="loginScreen" class="login-wrap">
+  <div class="login-card">
+    <div class="login-logo">₫</div>
+    <h1>Sổ Thu Chi Gia Đình</h1>
+    <p class="login-sub">Ghi nhanh mỗi khoản thu chi.<br>Nhìn rõ tiền nhà đi đâu, mỗi tháng.</p>
+    <form id="loginForm">
+      <div class="field"><label for="loginEmail">Email</label>
+        <input id="loginEmail" type="email" inputmode="email" autocomplete="username" placeholder="admin@giadinh.local" required>
+      </div>
+      <div class="field"><label for="loginPass">Mật khẩu</label>
+        <input id="loginPass" type="password" autocomplete="current-password" placeholder="••••••••" required>
+      </div>
+      <p class="err" id="loginErr"></p>
+      <button class="btn btn-primary" type="submit">Đăng nhập</button>
+    </form>
+    <p class="login-hint">Tài khoản demo: admin@giadinh.local / 123456<br>Thành viên demo: thanhvien@giadinh.local / 123456</p>
+    <p class="login-mode">Chế độ: <b id="loginMode">Demo — lưu trên máy này</b></p>
+  </div>
+  <p class="ver" id="loginVer"></p>
+</div>
+
+<!-- ===== APP ===== -->
+<div id="appScreen" class="hidden">
+  <header class="topbar">
+    <div class="hello">Xin chào<b id="helloName">Gia đình mình</b></div>
+    <div style="display:flex;align-items:center;gap:8px">
+      <span class="badge demo" id="modeBadge">DEMO</span>
+      <div class="avatar-chip" id="helloAvatar" style="background:#0068FF">G</div>
+    </div>
+  </header>
+
+  <main>
+    <!-- TỔNG QUAN -->
+    <section class="page active" id="page-home">
+      <div class="month-nav">
+        <button id="prevMonth" aria-label="Tháng trước">‹</button>
+        <b id="monthLabel">Tháng 12/2026</b>
+        <button id="nextMonth" aria-label="Tháng sau">›</button>
+      </div>
+      <div class="hero">
+        <div class="lbl">Số dư tháng này</div>
+        <div class="balance" id="heroBalance">0<small> đ</small></div>
+        <div class="hero-row">
+          <div class="hero-mini hero-mini-in"><div class="l"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7"/><path d="M8 7h9v9"/></svg> Thu vào</div><div class="v in" id="heroIn">0 đ</div></div>
+          <div class="hero-mini hero-mini-out"><div class="l"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7l10 10"/><path d="M17 8v9H8"/></svg> Chi ra</div><div class="v out" id="heroOut">0 đ</div></div>
+        </div>
+      </div>
+      <div class="stat3">
+        <div class="stat"><div class="l">Thu tháng</div><div class="v in" id="statIn">0 đ</div></div>
+        <div class="stat"><div class="l">Chi tháng</div><div class="v out" id="statOut">0 đ</div></div>
+        <div class="stat"><div class="l">Còn lại</div><div class="v" id="statLeft">0 đ</div></div>
+      </div>
+      <div class="card">
+        <div class="row"><h2>Chi theo danh mục</h2><button class="link" data-goto="categories">Danh mục ›</button></div>
+        <p class="sub" id="pieSub">Tháng này chưa có khoản chi nào.</p>
+        <canvas class="chart" id="pieChart" width="520" height="240"></canvas>
+        <div class="legend" id="pieLegend"></div>
+      </div>
+      <div class="card">
+        <h2>Thu – Chi 6 tháng gần nhất</h2>
+        <p class="sub">So sánh thu và chi từng tháng.</p>
+        <canvas class="chart" id="barChart" width="520" height="260"></canvas>
+      </div>
+      <div class="card">
+        <div class="row"><h2>Giao dịch gần đây</h2><button class="link" data-goto="history">Xem tất cả ›</button></div>
+        <div id="recentList"></div>
+      </div>
+      <div class="card">
+        <div class="row"><h2>Ngân sách tháng này</h2><button class="link" data-goto="settings">Đặt hạn mức ›</button></div>
+        <div id="budgetPreview"></div>
+      </div>
+    </section>
+
+    <!-- LỊCH SỬ -->
+    <section class="page" id="page-history">
+      <h2 style="font-size:20px;margin:8px 0 12px">Lịch sử giao dịch</h2>
+      <div class="chips">
+        <button class="chip on" data-ftype="all">Tất cả</button>
+        <button class="chip" data-ftype="income">Thu</button>
+        <button class="chip" data-ftype="expense">Chi</button>
+      </div>
+      <div class="filters">
+        <input type="month" id="fMonth">
+        <select id="fCat"><option value="">Mọi danh mục</option></select>
+        <select id="fMember"><option value="">Mọi thành viên</option></select>
+        <input type="search" id="fSearch" placeholder="Tìm ghi chú…">
+      </div>
+      <div class="totals">
+        <div><div class="l">Thu</div><div class="v" style="color:#0068FF" id="fIn">0 đ</div></div>
+        <div><div class="l">Chi</div><div class="v" style="color:#DC2626" id="fOut">0 đ</div></div>
+        <div><div class="l">Còn lại</div><div class="v" id="fLeft">0 đ</div></div>
+      </div>
+      <div class="card"><div id="historyList"></div></div>
+    </section>
+
+    <!-- DANH MỤC -->
+    <section class="page" id="page-categories">
+      <div class="row" style="margin:8px 0 12px"><h2 style="font-size:20px">Danh mục</h2>
+        <button class="btn btn-ghost" id="addCatBtn" style="min-height:44px">+ Thêm danh mục</button></div>
+      <div class="card"><h2 class="card-h-ic"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20"/><path d="M17 6.5c0-1.9-2.2-3.5-5-3.5s-5 1.6-5 3.5 1.8 2.6 5 3.5 5 1.6 5 3.5-2.2 3.5-5 3.5-5-1.6-5-3.5"/></svg> Thu</h2><div id="catIncome"></div></div>
+      <div class="card"><h2 class="card-h-ic"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l1.5-5h15L21 9"/><path d="M3 9h18v11H3z"/><path d="M9 20v-6h6v6"/></svg> Chi</h2><div id="catExpense"></div></div>
+    </section>
+
+    <!-- CÀI ĐẶT -->
+    <section class="page" id="page-settings">
+      <h2 style="font-size:20px;margin:8px 0 12px">Cài đặt</h2>
+      <div class="card">
+        <h2>Tài khoản</h2>
+        <div class="set-row"><div><div class="t" id="setEmail">—</div><div class="d" id="setRole">—</div></div>
+          <button class="mini-btn" id="logoutBtn">Đăng xuất</button></div>
+        <div class="set-row"><div><div class="t">Đổi mật khẩu</div><div class="d">Đổi mật khẩu đăng nhập của bạn.</div></div>
+          <button class="mini-btn" id="changePassBtn">Đổi</button></div>
+      </div>
+      <div class="card">
+        <div class="row"><h2 class="card-h-ic"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg> Thành viên gia đình</h2><button class="mini-btn" id="addMemberBtn">+ Thêm</button></div>
+        <p class="sub">Ai chi / thu thì chọn người đó khi ghi giao dịch.</p>
+        <div id="memberList"></div>
+      </div>
+      <div class="card">
+        <div class="row"><h2 class="card-h-ic"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg> Ngân sách tháng</h2></div>
+        <p class="sub">Đặt hạn mức chi cho từng danh mục. Vượt 80% cảnh báo vàng, vượt 100% cảnh báo đỏ.</p>
+        <div id="budgetList"></div>
+      </div>
+      <div class="card">
+        <h2>Dữ liệu</h2>
+        <div class="set-row"><div><div class="t">Xuất file CSV</div><div class="d">Tải toàn bộ giao dịch về máy.</div></div>
+          <button class="mini-btn" id="exportBtn">Xuất CSV</button></div>
+        <div class="set-row"><div><div class="t" style="color:#DC2626">Xóa toàn bộ dữ liệu</div><div class="d">Xóa hết giao dịch, danh mục, ngân sách. Không khôi phục được.</div></div>
+          <button class="mini-btn danger" id="wipeBtn">Xóa hết</button></div>
+      </div>
+      <p class="ver" id="appVer"></p>
+    </section>
+  </main>
+
+  <nav class="bottomnav"><div class="bottomnav-inner">
+    <button class="navbtn on" data-goto="home"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9.5 12 3l9 6.5"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg></span>Tổng quan</button>
+    <button class="navbtn" data-goto="history"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13"/><path d="M8 12h13"/><path d="M8 18h13"/><path d="M3 6h.01"/><path d="M3 12h.01"/><path d="M3 18h.01"/></svg></span>Lịch sử</button>
+    <div class="fab-wrap"><button class="fab" id="fabAdd" aria-label="Thêm giao dịch"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14"/><path d="M5 12h14"/></svg></button></div>
+    <button class="navbtn" data-goto="categories"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0l-7-7V3h10.6l7 7.6a2 2 0 0 1-.6 2.8z"/><circle cx="7.5" cy="7.5" r="1"/></svg></span>Danh mục</button>
+    <button class="navbtn" data-goto="settings"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1 1.55V21a2 2 0 1 1-4 0v-.09a1.7 1.7 0 0 0-1-1.55 1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.7 1.7 0 0 0 .34-1.87 1.7 1.7 0 0 0-1.55-1H3a2 2 0 1 1 0-4h.09a1.7 1.7 0 0 0 1.55-1 1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.7 1.7 0 0 0 1.87.34h.01a1.7 1.7 0 0 0 1-1.55V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1 1.55h.01a1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.34 1.87v.01a1.7 1.7 0 0 0 1.55 1H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.55 1z"/></svg></span>Cài đặt</button>
+  </div></nav>
+</div>
+
+<!-- ===== SHEET: THÊM / SỬA GIAO DỊCH ===== -->
+<div id="txSheet" class="sheet-bg hidden">
+  <div class="sheet">
+    <div class="sheet-head"><div><h2 id="txTitle">Thêm giao dịch</h2><p class="sub">Ghi nhanh trong vài giây.</p></div>
+      <button class="xbtn" id="txClose" aria-label="Đóng"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button></div>
+    <div class="seg">
+      <button id="segExpense" class="on-chi">Chi tiền</button>
+      <button id="segIncome">Thu tiền</button>
+    </div>
+    <input class="amt-big" id="txAmount" inputmode="numeric" autocomplete="off" placeholder="0 đ">
+    <div class="cat-grid" id="txCats"></div>
+    <div class="grid2">
+      <div class="field"><label>Ngày</label><input type="date" id="txDate"></div>
+      <div class="field"><label>Thành viên</label><select id="txMember"></select></div>
+    </div>
+    <div class="grid2">
+      <div class="field"><label>Phương thức</label>
+        <select id="txMethod"><option>Tiền mặt</option><option>Chuyển khoản</option><option>Ví điện tử</option></select></div>
+      <div class="field"><label>Ghi chú</label><input id="txNote" placeholder="VD: Đi chợ cuối tuần" maxlength="120"></div>
+    </div>
+    <button class="btn btn-primary btn-block" id="txSave">Lưu giao dịch</button>
+    <button class="btn btn-danger btn-block hidden" id="txDelete" style="margin-top:10px">Xóa giao dịch này</button>
+  </div>
+</div>
+
+<!-- ===== SHEET: DANH MỤC ===== -->
+<div id="catSheet" class="sheet-bg hidden">
+  <div class="sheet">
+    <div class="sheet-head"><div><h2 id="catTitle">Thêm danh mục</h2><p class="sub">Chọn icon và màu để nhận ra ngay.</p></div>
+      <button class="xbtn" id="catClose" aria-label="Đóng"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button></div>
+    <div class="seg">
+      <button id="catSegExpense" class="on-chi">Chi</button>
+      <button id="catSegIncome">Thu</button>
+    </div>
+    <div class="field"><label>Tên danh mục</label><input id="catName" placeholder="VD: Ăn uống" maxlength="30"></div>
+    <div class="field"><label>Icon</label><div class="icon-row" id="catIcons"></div></div>
+    <div class="field"><label>Màu</label><div class="color-row" id="catColors"></div></div>
+    <button class="btn btn-primary btn-block" id="catSave">Lưu danh mục</button>
+    <button class="btn btn-danger btn-block hidden" id="catDelete" style="margin-top:10px">Xóa danh mục</button>
+  </div>
+</div>
+
+<!-- ===== SHEET: THÀNH VIÊN ===== -->
+<div id="memberSheet" class="sheet-bg hidden">
+  <div class="sheet">
+    <div class="sheet-head"><div><h2 id="memberTitle">Thêm thành viên</h2><p class="sub">Mỗi người một màu riêng.</p></div>
+      <button class="xbtn" id="memberClose" aria-label="Đóng"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button></div>
+    <div class="field"><label>Tên</label><input id="memberName" placeholder="VD: Mẹ, Ba, Con…" maxlength="30"></div>
+    <div class="field"><label>Màu</label><div class="color-row" id="memberColors"></div></div>
+    <button class="btn btn-primary btn-block" id="memberSave">Lưu thành viên</button>
+    <button class="btn btn-danger btn-block hidden" id="memberDelete" style="margin-top:10px">Xóa thành viên</button>
+  </div>
+</div>
+
+<!-- ===== SHEET: ĐỔI MẬT KHẨU ===== -->
+<div id="passSheet" class="sheet-bg hidden">
+  <div class="sheet">
+    <div class="sheet-head"><div><h2>Đổi mật khẩu</h2><p class="sub">Mật khẩu mới ít nhất 6 ký tự.</p></div>
+      <button class="xbtn" id="passClose" aria-label="Đóng"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button></div>
+    <div class="field"><label>Mật khẩu hiện tại</label><input id="passOld" type="password"></div>
+    <div class="field"><label>Mật khẩu mới</label><input id="passNew" type="password"></div>
+    <button class="btn btn-primary btn-block" id="passSave">Đổi mật khẩu</button>
+  </div>
+</div>
+
+<div id="toast" class="toast hidden"></div>
+<script src="./js/logic.js"></script>
+<script src="./js/app.js"></script>
+</body>
+</html>
