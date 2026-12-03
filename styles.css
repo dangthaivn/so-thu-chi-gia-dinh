@@ -141,6 +141,11 @@ canvas.chart{width:100%;max-width:100%;display:block}
 .grid2 .field{min-width:0}
 .grid2 .field input,.grid2 .field select{min-width:0;width:100%;font-size:15px;padding:12px 10px}
 .grid2 input[type=date]{min-width:0;width:100%;font-size:14px;padding:12px 8px;letter-spacing:-.2px}
+/* Hàng Ngày / Thành viên: ô ngày trên iPhone hiển thị dài ("ngày 3 thg 12, 2026")
+   nên cho nó rộng hơn, bóp ô Thành viên nhỏ lại để không đè lên nhau. */
+.grid2.grid-dm{grid-template-columns:minmax(0,1.35fr) minmax(0,0.75fr);gap:8px}
+.grid2.grid-dm input[type=date]{font-size:13px;padding:12px 6px}
+.grid2.grid-dm select{padding:12px 6px;font-size:15px}
 .icon-row{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
 .icon-row button{width:48px;height:48px;border-radius:14px;border:1.5px solid var(--line);background:#fff;color:var(--ink);display:flex;align-items:center;justify-content:center}
 .icon-row button svg{width:22px;height:22px}

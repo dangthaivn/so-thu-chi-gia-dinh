@@ -1,19 +1,19 @@
-/* Sổ thu chi GĐ Fin Rich — v6. Phong cách ZaloPay. Demo = localStorage, có Firebase thật thì dùng Firestore.
+/* Sổ thu chi GĐ Fin Rich — v7. Phong cách ZaloPay. Demo = localStorage, có Firebase thật thì dùng Firestore.
  * Đăng nhập bằng tên đăng nhập (số điện thoại hoặc email). Admin: 0905040606 / 123456 (đổi sau lần đầu).
  * Mỗi tài khoản có 1 dataSpace: admin + tài khoản bật "Chia sẻ dữ liệu" dùng chung space "admin",
  * tài khoản không bật dùng space riêng. Firebase: mọi document mang spaceId, Auth dùng <số>@giadinh.local. */
 (function () {
   "use strict";
   var L = window.STCLogic;
-  var VERSION = "v6";
+  var VERSION = "v7";
   var LS_DB = "stc_db_v1", LS_USERS = "stc_users_v1", LS_SESSION = "stc_session_v1";
   var ADMIN_LOGIN = "0905040606"; // tên đăng nhập quản trị (số điện thoại đã chuẩn hóa)
   var DEFAULT_PASS = "123456"; // mật khẩu mặc định cho tài khoản mới + tài khoản demo (Sếp đổi sau)
   var ICONS = ["food", "home", "car", "book", "health", "cart", "play", "salary", "briefcase", "gift", "plane", "shirt", "phone", "bolt", "pet", "grad", "idea", "apple", "coffee", "receipt"];
   var ICON_PATHS = {
     food: '<path d="M7 3v7a2 2 0 0 0 4 0V3"/><path d="M9 3v18"/><path d="M17 3c-2 0-3 2.5-3 5v4h3v10"/><path d="M14 11h4"/>',
-    home: '<path d="M3 9.5 12 3l9 6.5"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/>',
-    car: '<path d="M5 11l1.6-4.6A2 2 0 0 1 8.5 5h7a2 2 0 0 1 1.9 1.4L19 11"/><path d="M3 11h18v6a1 1 0 0 1-1 1h-1"/><path d="M5 16v-5"/><circle cx="7.5" cy="17.5" r="1.8"/><circle cx="16.5" cy="17.5" r="1.8"/><path d="M9.3 17.5h5.4"/>',
+    home: '<path d="M3 9.5 12 3l9 6.5"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v7"/>',
+    car: '<path d="M5 11l1.6-4.6A2 2 0 0 1 8.5 5h7a2 2 0 0 1 1.9 1.4L19 11"/><path d="M3 11h18v7a1 1 0 0 1-1 1h-1"/><path d="M5 16v-5"/><circle cx="7.5" cy="17.5" r="1.8"/><circle cx="16.5" cy="17.5" r="1.8"/><path d="M9.3 17.5h5.4"/>',
     book: '<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>',
     health: '<circle cx="12" cy="12" r="9"/><path d="M12 8v8"/><path d="M8 12h8"/>',
     cart: '<path d="M6 7h12l1.2 13H4.8L6 7z"/><path d="M9 7a3 3 0 0 1 6 0"/>',
@@ -26,10 +26,10 @@
     phone: '<rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/>',
     bolt: '<path d="M13 2 3 14h7l-1 8 10-12h-7l1-8z"/>',
     pet: '<path d="M12 13.5c-2.6 0-5 1.7-5 3.7 0 1.2 1 2.1 2.2 2.1 1 0 1.7-.6 2.8-.6s1.8.6 2.8.6c1.2 0 2.2-.9 2.2-2.1 0-2-2.4-3.7-5-3.7z"/><circle cx="7" cy="9.5" r="1.3"/><circle cx="11" cy="7.5" r="1.3"/><circle cx="15.5" cy="9.5" r="1.3"/>',
-    grad: '<path d="M22 10 12 5 2 10l10 5 10-5z"/><path d="M6 12.5V17c0 1.7 2.7 3 6 3s6-1.3 6-3v-4.5"/><path d="M22 10v6"/>',
+    grad: '<path d="M22 10 12 5 2 10l10 5 10-5z"/><path d="M6 12.5V17c0 1.7 2.7 3 6 3s6-1.3 6-3v-4.5"/><path d="M22 10v7"/>',
     idea: '<path d="M9 18h6"/><path d="M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.4 1 2.3h6c0-.9.4-1.8 1-2.3A7 7 0 0 0 12 2z"/>',
     apple: '<path d="M12 20c-4 0-6.5-2.5-6.5-6 0-2 .8-4 2-5.5.8-1 1.8-1.5 3-1.3.5.1 1 .4 1.5.4s1-.3 1.5-.4c1.2-.2 2.2.3 3 1.3 1.2 1.5 2 3.5 2 5.5 0 3.5-2.5 6-6.5 6z"/><path d="M12 8c0-2.5 1-4.5 3-5.5"/>',
-    coffee: '<path d="M17 8h1a4 4 0 1 1 0 8h-1"/><path d="M4 8h13v6a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4V8z"/><path d="M7 2.5V5"/><path d="M11 2.5V5"/><path d="M15 2.5V5"/>',
+    coffee: '<path d="M17 8h1a4 4 0 1 1 0 8h-1"/><path d="M4 8h13v7a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4V8z"/><path d="M7 2.5V5"/><path d="M11 2.5V5"/><path d="M15 2.5V5"/>',
     receipt: '<path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1z"/><path d="M8 7h8"/><path d="M8 11h8"/><path d="M8 15h5"/>'
   };
   function iconSvg(key) {
