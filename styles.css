@@ -137,7 +137,10 @@ canvas.chart{width:100%;max-width:100%;display:block}
 .cat-pick .e{width:40px;height:40px;border-radius:12px;display:flex;align-items:center;justify-content:center}
 .cat-pick .e svg{width:21px;height:21px}
 .cat-pick.on{border-color:var(--blue);background:var(--blue-soft)}
-.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.grid2 .field{min-width:0}
+.grid2 .field input,.grid2 .field select{min-width:0;width:100%;font-size:15px;padding:12px 10px}
+.grid2 input[type=date]{min-width:0;width:100%;font-size:14px;padding:12px 8px;letter-spacing:-.2px}
 .icon-row{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
 .icon-row button{width:48px;height:48px;border-radius:14px;border:1.5px solid var(--line);background:#fff;color:var(--ink);display:flex;align-items:center;justify-content:center}
 .icon-row button svg{width:22px;height:22px}

@@ -1,11 +1,11 @@
-/* Sổ thu chi GĐ Fin Rich — v5. Phong cách ZaloPay. Demo = localStorage, có Firebase thật thì dùng Firestore.
+/* Sổ thu chi GĐ Fin Rich — v6. Phong cách ZaloPay. Demo = localStorage, có Firebase thật thì dùng Firestore.
  * Đăng nhập bằng tên đăng nhập (số điện thoại hoặc email). Admin: 0905040606 / 123456 (đổi sau lần đầu).
  * Mỗi tài khoản có 1 dataSpace: admin + tài khoản bật "Chia sẻ dữ liệu" dùng chung space "admin",
  * tài khoản không bật dùng space riêng. Firebase: mọi document mang spaceId, Auth dùng <số>@giadinh.local. */
 (function () {
   "use strict";
   var L = window.STCLogic;
-  var VERSION = "v5";
+  var VERSION = "v6";
   var LS_DB = "stc_db_v1", LS_USERS = "stc_users_v1", LS_SESSION = "stc_session_v1";
   var ADMIN_LOGIN = "0905040606"; // tên đăng nhập quản trị (số điện thoại đã chuẩn hóa)
   var DEFAULT_PASS = "123456"; // mật khẩu mặc định cho tài khoản mới + tài khoản demo (Sếp đổi sau)
@@ -13,7 +13,7 @@
   var ICON_PATHS = {
     food: '<path d="M7 3v7a2 2 0 0 0 4 0V3"/><path d="M9 3v18"/><path d="M17 3c-2 0-3 2.5-3 5v4h3v10"/><path d="M14 11h4"/>',
     home: '<path d="M3 9.5 12 3l9 6.5"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/>',
-    car: '<path d="M5 11l1.6-4.6A2 2 0 0 1 8.5 5h7a2 2 0 0 1 1.9 1.4L19 11"/><path d="M3 11h18v5a1 1 0 0 1-1 1h-1"/><path d="M5 16v-5"/><circle cx="7.5" cy="17.5" r="1.8"/><circle cx="16.5" cy="17.5" r="1.8"/><path d="M9.3 17.5h5.4"/>',
+    car: '<path d="M5 11l1.6-4.6A2 2 0 0 1 8.5 5h7a2 2 0 0 1 1.9 1.4L19 11"/><path d="M3 11h18v6a1 1 0 0 1-1 1h-1"/><path d="M5 16v-5"/><circle cx="7.5" cy="17.5" r="1.8"/><circle cx="16.5" cy="17.5" r="1.8"/><path d="M9.3 17.5h5.4"/>',
     book: '<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>',
     health: '<circle cx="12" cy="12" r="9"/><path d="M12 8v8"/><path d="M8 12h8"/>',
     cart: '<path d="M6 7h12l1.2 13H4.8L6 7z"/><path d="M9 7a3 3 0 0 1 6 0"/>',
