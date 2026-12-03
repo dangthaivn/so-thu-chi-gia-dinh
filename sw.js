@@ -1,7 +1,7 @@
 /* Sổ thu chi GĐ Fin Rich — service worker.
  * Ưu tiên MẠNG cho app shell, rớt mạng thì dùng bản đã lưu.
  * QUAN TRỌNG: tăng số phiên bản CACHE sau MỖI lần deploy. */
-const CACHE = "thu-chi-gia-dinh-v4";
+const CACHE = "thu-chi-gia-dinh-v5";
 const ASSETS = [
   "./",
   "./index.html",

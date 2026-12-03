@@ -10,17 +10,22 @@
  * 5. Copy đoạn firebaseConfig hiện ra và dán vào đây, thay các giá trị
  *    PASTE_* bên dưới (giữ nguyên tên biến STC_FIREBASE_CONFIG).
  * 6. Tạo tài khoản quản trị: Authentication → Users → Add user
- *    email: admin@giadinh.local — mật khẩu: 123456
- *    (đổi mật khẩu sau khi đăng nhập lần đầu, trong Cài đặt).
- *    Muốn thêm thành viên gia đình: tạo thêm user trên Firebase Auth
- *    (vd: vo@giadinh.local), rồi vào app → Cài đặt → Thành viên để
- *    gắn user đó với 1 thành viên trong nhà.
+ *    email: 0905040606@giadinh.local — mật khẩu: 123456
+ *    (tên đăng nhập trong app là 0905 040606; đổi mật khẩu sau khi đăng
+ *    nhập lần đầu, trong Cài đặt).
+ *    Muốn thêm thành viên gia đình: tạo thêm user trên Firebase Auth với
+ *    email dạng <số>@giadinh.local (vd: 0905123456@giadinh.local) hoặc
+ *    email thật, rồi vào app → Cài đặt → Tài khoản đăng nhập để tạo hồ sơ
+ *    và tích "Chia sẻ dữ liệu" nếu muốn dùng chung dữ liệu với admin.
+ *    Mỗi tài khoản có 1 spaceId: "admin" (dùng chung) hoặc "u_<id>" (riêng);
+ *    mọi document transactions/categories/members/budgets/users đều mang
+ *    spaceId, app chỉ đọc/ghi đúng space của người đăng nhập.
  * 7. Firestore Rules (mục Rules): dán nội dung file firestore.rules
  *    đi kèm thư mục này, rồi Publish.
  * 8. Deploy lại app (GitHub Pages). Từ lúc này dữ liệu sẽ lưu trên
  *    Firestore thay vì localStorage, cả nhà dùng chung 1 dữ liệu.
  * CHƯA CÓ CẤU HÌNH: app vẫn chạy đầy đủ ở chế độ demo
- * (dữ liệu lưu trên máy đang dùng, tài khoản admin@giadinh.local / 123456).
+ * (dữ liệu lưu trên máy đang dùng, tài khoản quản trị 0905 040606 / 123456).
  */
 var STC_FIREBASE_CONFIG = {
   apiKey: "PASTE_API_KEY",

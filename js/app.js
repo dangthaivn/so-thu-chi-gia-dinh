@@ -1,9 +1,14 @@
-/* Sổ thu chi GĐ Fin Rich — v4. Phong cách ZaloPay. Demo = localStorage, có Firebase thật thì dùng Firestore. */
+/* Sổ thu chi GĐ Fin Rich — v5. Phong cách ZaloPay. Demo = localStorage, có Firebase thật thì dùng Firestore.
+ * Đăng nhập bằng tên đăng nhập (số điện thoại hoặc email). Admin: 0905040606 / 123456 (đổi sau lần đầu).
+ * Mỗi tài khoản có 1 dataSpace: admin + tài khoản bật "Chia sẻ dữ liệu" dùng chung space "admin",
+ * tài khoản không bật dùng space riêng. Firebase: mọi document mang spaceId, Auth dùng <số>@giadinh.local. */
 (function () {
   "use strict";
   var L = window.STCLogic;
-  var VERSION = "v4";
+  var VERSION = "v5";
   var LS_DB = "stc_db_v1", LS_USERS = "stc_users_v1", LS_SESSION = "stc_session_v1";
+  var ADMIN_LOGIN = "0905040606"; // tên đăng nhập quản trị (số điện thoại đã chuẩn hóa)
+  var DEFAULT_PASS = "123456"; // mật khẩu mặc định cho tài khoản mới + tài khoản demo (Sếp đổi sau)
   var ICONS = ["food", "home", "car", "book", "health", "cart", "play", "salary", "briefcase", "gift", "plane", "shirt", "phone", "bolt", "pet", "grad", "idea", "apple", "coffee", "receipt"];
   var ICON_PATHS = {
     food: '<path d="M7 3v7a2 2 0 0 0 4 0V3"/><path d="M9 3v18"/><path d="M17 3c-2 0-3 2.5-3 5v4h3v10"/><path d="M14 11h4"/>',
@@ -78,14 +83,14 @@
     var now = new Date(), y = now.getFullYear(), m = now.getMonth() + 1;
     function d(day, moff) { var mm = m + moff, yy = y; while (mm <= 0) { mm += 12; yy--; } while (mm > 12) { mm -= 12; yy++; } return yy + "-" + String(mm).padStart(2, "0") + "-" + String(day).padStart(2, "0"); }
     return [
-      { id: uid() + "a", type: "income", amount: 15000000, categoryId: "c-luong", categoryName: "Lương", date: d(5, 0), memberId: "m-ba", memberName: "Ba", method: "Chuyển khoản", note: "Lương tháng này", owner: "admin@giadinh.local", createdAt: Date.now() },
-      { id: uid() + "b", type: "expense", amount: 850000, categoryId: "c-an", categoryName: "Ăn uống", date: d(3, 0), memberId: "m-me", memberName: "Mẹ", method: "Tiền mặt", note: "Đi chợ tuần", owner: "admin@giadinh.local", createdAt: Date.now() },
-      { id: uid() + "c", type: "expense", amount: 1200000, categoryId: "c-nha", categoryName: "Nhà cửa", date: d(2, 0), memberId: "m-ba", memberName: "Ba", method: "Chuyển khoản", note: "Tiền điện nước", owner: "admin@giadinh.local", createdAt: Date.now() },
-      { id: uid() + "d", type: "expense", amount: 450000, categoryId: "c-di", categoryName: "Đi lại", date: d(1, 0), memberId: "m-ba", memberName: "Ba", method: "Tiền mặt", note: "Xăng xe", owner: "admin@giadinh.local", createdAt: Date.now() },
-      { id: uid() + "e", type: "income", amount: 2000000, categoryId: "c-kd", categoryName: "Kinh doanh", date: d(20, -1), memberId: "m-me", memberName: "Mẹ", method: "Chuyển khoản", note: "Bán hàng online", owner: "admin@giadinh.local", createdAt: Date.now() },
-      { id: uid() + "f", type: "expense", amount: 980000, categoryId: "c-an", categoryName: "Ăn uống", date: d(15, -1), memberId: "m-me", memberName: "Mẹ", method: "Tiền mặt", note: "Đi chợ", owner: "admin@giadinh.local", createdAt: Date.now() },
-      { id: uid() + "g", type: "expense", amount: 1500000, categoryId: "c-hoc", categoryName: "Học hành", date: d(10, -1), memberId: "m-con", memberName: "Con", method: "Chuyển khoản", note: "Học phí tháng trước", owner: "admin@giadinh.local", createdAt: Date.now() },
-      { id: uid() + "h", type: "income", amount: 14500000, categoryId: "c-luong", categoryName: "Lương", date: d(5, -1), memberId: "m-ba", memberName: "Ba", method: "Chuyển khoản", note: "Lương", owner: "admin@giadinh.local", createdAt: Date.now() }
+      { id: uid() + "a", type: "income", amount: 15000000, categoryId: "c-luong", categoryName: "Lương", date: d(5, 0), memberId: "m-ba", memberName: "Ba", method: "Chuyển khoản", note: "Lương tháng này", owner: "0905040606", createdAt: Date.now() },
+      { id: uid() + "b", type: "expense", amount: 850000, categoryId: "c-an", categoryName: "Ăn uống", date: d(3, 0), memberId: "m-me", memberName: "Mẹ", method: "Tiền mặt", note: "Đi chợ tuần", owner: "0905040606", createdAt: Date.now() },
+      { id: uid() + "c", type: "expense", amount: 1200000, categoryId: "c-nha", categoryName: "Nhà cửa", date: d(2, 0), memberId: "m-ba", memberName: "Ba", method: "Chuyển khoản", note: "Tiền điện nước", owner: "0905040606", createdAt: Date.now() },
+      { id: uid() + "d", type: "expense", amount: 450000, categoryId: "c-di", categoryName: "Đi lại", date: d(1, 0), memberId: "m-ba", memberName: "Ba", method: "Tiền mặt", note: "Xăng xe", owner: "0905040606", createdAt: Date.now() },
+      { id: uid() + "e", type: "income", amount: 2000000, categoryId: "c-kd", categoryName: "Kinh doanh", date: d(20, -1), memberId: "m-me", memberName: "Mẹ", method: "Chuyển khoản", note: "Bán hàng online", owner: "0905040606", createdAt: Date.now() },
+      { id: uid() + "f", type: "expense", amount: 980000, categoryId: "c-an", categoryName: "Ăn uống", date: d(15, -1), memberId: "m-me", memberName: "Mẹ", method: "Tiền mặt", note: "Đi chợ", owner: "0905040606", createdAt: Date.now() },
+      { id: uid() + "g", type: "expense", amount: 1500000, categoryId: "c-hoc", categoryName: "Học hành", date: d(10, -1), memberId: "m-con", memberName: "Con", method: "Chuyển khoản", note: "Học phí tháng trước", owner: "0905040606", createdAt: Date.now() },
+      { id: uid() + "h", type: "income", amount: 14500000, categoryId: "c-luong", categoryName: "Lương", date: d(5, -1), memberId: "m-ba", memberName: "Ba", method: "Chuyển khoản", note: "Lương", owner: "0905040606", createdAt: Date.now() }
     ];
   }
   function defaultDB() {
@@ -93,56 +98,114 @@
   }
   function defaultUsers() {
     return [
-      { email: "admin@giadinh.local", pass: "123456", name: "Quản trị", role: "admin", memberId: "m-ba" },
-      { email: "thanhvien@giadinh.local", pass: "123456", name: "Thành viên", role: "member", memberId: "m-me" }
+      { id: "admin", login: ADMIN_LOGIN, email: ADMIN_LOGIN, pass: "123456", name: "Quản trị", role: "admin", memberId: "m-ba", shared: true, spaceId: "admin" },
+      { id: "member-demo", login: "thanhvien@giadinh.local", email: "thanhvien@giadinh.local", pass: "123456", name: "Thành viên", role: "member", memberId: "m-me", shared: false, spaceId: "u_member-demo" }
     ];
   }
 
   // ---------- Store ----------
   var store = { transactions: [], categories: [], members: [], budgets: {}, settings: {} };
-  var user = null; // {email,name,role,memberId}
+  var user = null; // {email: tên đăng nhập đã chuẩn hóa, name, role, memberId}
+  var dataSpace = "admin"; // space dữ liệu đang mở: "admin" (dùng chung) hoặc "u_<id>" (riêng)
+  var accounts = []; // danh sách tài khoản đăng nhập (demo: localStorage; Firebase: collection users)
+  var fbUsers = []; // bản sao users trên Firestore (chế độ Firebase)
   var currentMonth = L.monthKey(new Date());
   var histFilter = { type: "all", month: currentMonth, categoryId: "", memberId: "", q: "" };
   var txForm = { type: "expense", categoryId: "c-an", editingId: null };
   var catForm = { type: "expense", icon: "food", color: "#EA580C", editingId: null };
   var memberForm = { color: "#0068FF", editingId: null };
 
-  function loadLocal() {
-    try { var raw = localStorage.getItem(LS_DB); if (raw) { store = JSON.parse(raw); return; } } catch (e) {}
-    store = defaultDB(); saveLocal();
+  function spaceKey(space) { return LS_DB + "_" + space; }
+  function loadLocal(space) {
+    space = space || dataSpace;
+    try { var raw = localStorage.getItem(spaceKey(space)); if (raw) { store = JSON.parse(raw); return; } } catch (e) {}
+    if (space === "admin") {
+      // Migrate dữ liệu demo cũ (key chung chưa tách space) sang space admin, không mất dữ liệu mẫu.
+      try { var legacy = localStorage.getItem(LS_DB); if (legacy) { store = JSON.parse(legacy); saveLocal(space); return; } } catch (e) {}
+    }
+    // Space riêng bắt đầu trống (chỉ danh mục + thành viên mặc định), không thấy gì của admin.
+    store = space === "admin" ? defaultDB() : { transactions: [], categories: defaultCategories(), members: defaultMembers(), budgets: {}, settings: {} };
+    saveLocal(space);
   }
-  function saveLocal() { try { localStorage.setItem(LS_DB, JSON.stringify(store)); } catch (e) {} }
+  function saveLocal(space) { space = space || dataSpace; try { localStorage.setItem(spaceKey(space), JSON.stringify(store)); } catch (e) {} }
   function loadUsers() {
-    try { var raw = localStorage.getItem(LS_USERS); if (raw) return JSON.parse(raw); } catch (e) {}
-    var u = defaultUsers(); try { localStorage.setItem(LS_USERS, JSON.stringify(u)); } catch (e) {} return u;
+    var u;
+    try { var raw = localStorage.getItem(LS_USERS); if (raw) u = JSON.parse(raw); } catch (e) {}
+    if (!u) u = defaultUsers();
+    var changed = false;
+    u.forEach(function (x) {
+      if (!x.login) { x.login = L.normalizeLogin(x.email || ""); changed = true; }
+      // Migrate tài khoản admin cũ (admin@giadinh.local) sang 0905040606, giữ nguyên mật khẩu đã đổi (nếu có).
+      if (L.normalizeLogin(x.email || "") === "admin@giadinh.local" || L.normalizeLogin(x.login || "") === "admin@giadinh.local") {
+        x.login = ADMIN_LOGIN; x.email = ADMIN_LOGIN; x.id = "admin"; x.role = "admin"; x.shared = true; x.spaceId = "admin"; changed = true;
+      }
+      if (!x.id) { x.id = uid(); changed = true; }
+      if (x.role === "admin") { x.shared = true; x.spaceId = "admin"; }
+      else if (x.shared) x.spaceId = "admin";
+      else if (!x.spaceId) { x.spaceId = "u_" + x.id; changed = true; }
+    });
+    // Bảo đảm luôn có tài khoản thành viên demo cũ để không kẹt đăng nhập.
+    if (!u.some(function (x) { return L.normalizeLogin(x.login || x.email || "") === "thanhvien@giadinh.local"; })) {
+      u.push({ id: "member-demo", login: "thanhvien@giadinh.local", email: "thanhvien@giadinh.local", pass: "123456", name: "Thành viên", role: "member", memberId: "m-me", shared: false, spaceId: "u_member-demo" });
+      changed = true;
+    }
+    if (changed) saveUsers(u);
+    return u;
   }
   function saveUsers(u) { try { localStorage.setItem(LS_USERS, JSON.stringify(u)); } catch (e) {} }
+  function spaceLabel() { return dataSpace === "admin" ? "Đang dùng: Dữ liệu chung với admin" : "Đang dùng: Dữ liệu riêng của bạn"; }
+  function updateSpaceLabels() {
+    var s = spaceLabel();
+    if ($("spaceBanner")) $("spaceBanner").textContent = s;
+    if ($("spaceLabelSettings")) $("spaceLabelSettings").textContent = s;
+  }
 
+  // Tài khoản Firebase thật dùng Auth email dạng <số>@giadinh.local (xem
+  // firebaseEmailForLogin trong logic.js). Hồ sơ tài khoản nằm ở collection
+  // "users", mỗi document mang spaceId để biết tài khoản đó dùng space nào.
+  async function loadFirebaseUsers() {
+    fbUsers = [];
+    try {
+      var snap = await db.collection("users").get();
+      snap.forEach(function (d) { var o = d.data(); o.id = d.id; fbUsers.push(o); });
+    } catch (e) { fbUsers = []; }
+    return fbUsers;
+  }
   async function loadFirebase() {
+    // Chỉ đọc đúng spaceId của người đăng nhập: tài khoản riêng không thấy dữ liệu admin.
     var cols = ["transactions", "categories", "members", "budgets"];
     for (var i = 0; i < cols.length; i++) {
-      var snap = await db.collection(cols[i]).get();
+      var snap = await db.collection(cols[i]).where("spaceId", "==", dataSpace).get();
       if (cols[i] === "budgets") {
         store.budgets = {}; snap.forEach(function (d) { store.budgets[d.id] = d.data().limit; });
       } else {
         store[cols[i]] = []; snap.forEach(function (d) { var o = d.data(); o.id = d.id; store[cols[i]].push(o); });
       }
     }
-    if (!store.categories.length) { store = defaultDB(); await saveFirebase(); }
+    if (!store.categories.length) { store = dataSpace === "admin" ? defaultDB() : { transactions: [], categories: defaultCategories(), members: defaultMembers(), budgets: {}, settings: {} }; await saveFirebase(); }
   }
   async function saveFirebase() {
+    // Mọi document đều gắn spaceId của người đăng nhập.
     var txs = store.transactions, cats = store.categories, mems = store.members;
-    for (var i = 0; i < txs.length; i++) { var t = Object.assign({}, txs[i]); var id = t.id; delete t.id; await db.collection("transactions").doc(id).set(t); }
-    for (var j = 0; j < cats.length; j++) { var c = Object.assign({}, cats[j]); var cid = c.id; delete c.id; await db.collection("categories").doc(cid).set(c); }
-    for (var k = 0; k < mems.length; k++) { var mm = Object.assign({}, mems[k]); var mid = mm.id; delete mm.id; await db.collection("members").doc(mid).set(mm); }
+    for (var i = 0; i < txs.length; i++) { var t = Object.assign({}, txs[i]); var id = t.id; delete t.id; t.spaceId = dataSpace; await db.collection("transactions").doc(id).set(t); }
+    for (var j = 0; j < cats.length; j++) { var c = Object.assign({}, cats[j]); var cid = c.id; delete c.id; c.spaceId = dataSpace; await db.collection("categories").doc(cid).set(c); }
+    for (var k = 0; k < mems.length; k++) { var mm = Object.assign({}, mems[k]); var mid = mm.id; delete mm.id; mm.spaceId = dataSpace; await db.collection("members").doc(mid).set(mm); }
     var keys = Object.keys(store.budgets);
-    for (var n = 0; n < keys.length; n++) { await db.collection("budgets").doc(keys[n]).set({ limit: store.budgets[keys[n]] }); }
+    for (var n = 0; n < keys.length; n++) { await db.collection("budgets").doc(keys[n]).set({ limit: store.budgets[keys[n]], spaceId: dataSpace }); }
+  }
+  async function saveAccountDoc(a) {
+    var o = { login: a.login, firebaseEmail: L.firebaseEmailForLogin(a.login), name: a.name, role: a.role, shared: !!a.shared, spaceId: a.spaceId || L.spaceForUser(a), memberId: a.memberId || null };
+    await db.collection("users").doc(String(a.id)).set(o);
+  }
+  async function persistAccounts() {
+    if (firebaseMode) { for (var i = 0; i < accounts.length; i++) { await saveAccountDoc(accounts[i]); } }
+    else saveUsers(accounts);
   }
   async function persist() { if (firebaseMode) { try { await saveFirebase(); } catch (e) { toast("Lỗi lưu Firebase: " + e.message); } } else saveLocal(); }
   async function deleteFirebaseDoc(col, id) { if (firebaseMode) { try { await db.collection(col).doc(id).delete(); } catch (e) {} } }
 
   function isAdmin() { return user && user.role === "admin"; }
-  function canEditTx(tx) { return isAdmin() || (tx.owner === user.email); }
+  function canEditTx(tx) { return isAdmin() || (L.normalizeLogin(tx.owner || "") === L.normalizeLogin(user.email || "")); }
   function catById(id) { return store.categories.find(function (c) { return c.id === id; }) || { name: "Khác", icon: "receipt", color: "#64748B" }; }
   function memberById(id) { return store.members.find(function (m) { return m.id === id; }) || { name: "—", color: "#64748B" }; }
 
@@ -153,26 +216,41 @@
     $("helloName").textContent = user.name || "Gia đình mình";
     var av = $("helloAvatar"); var mb = memberById(user.memberId);
     av.textContent = (user.name || "G").trim().charAt(0).toUpperCase(); av.style.background = mb.color || "#0068FF";
-    $("setEmail").textContent = user.email;
+    $("setEmail").textContent = L.formatLoginDisplay(user.email) + (user.name ? " • " + user.name : "");
     $("setRole").textContent = isAdmin() ? "Quản trị — sửa được mọi giao dịch, thành viên, cài đặt" : "Thành viên — chỉ sửa được giao dịch của mình";
+    updateSpaceLabels();
     var badge = $("modeBadge");
     if (firebaseMode) { badge.textContent = "FIREBASE"; badge.className = "badge fb"; } else { badge.textContent = "DEMO"; badge.className = "badge demo"; }
     $("loginMode").textContent = firebaseMode ? "Firebase — dữ liệu dùng chung cả nhà" : "Demo — lưu trên máy này";
     renderAll();
   }
-  async function doLogin(email, pass) {
-    email = (email || "").trim().toLowerCase();
+  async function doLogin(loginInput, pass) {
+    // Chuẩn hóa tên đăng nhập: "0905 040606" / "0905040606" / "+84905040606" -> "0905040606".
+    var login = L.normalizeLogin(loginInput);
+    if (!login) throw new Error("Nhập tên đăng nhập.");
     if (firebaseMode) {
-      var cred = await auth.signInWithEmailAndPassword(email, pass);
-      var role = email === "admin@giadinh.local" ? "admin" : "member";
-      user = { email: cred.user.email, name: cred.user.email.split("@")[0], role: role, memberId: store.members[0] ? store.members[0].id : null };
+      var fbEmail = L.firebaseEmailForLogin(login);
+      var cred = await auth.signInWithEmailAndPassword(fbEmail, pass);
+      await loadFirebaseUsers();
+      var rec = fbUsers.find(function (x) {
+        return (x.firebaseEmail && x.firebaseEmail.toLowerCase() === fbEmail) ||
+          L.normalizeLogin(x.login || x.email || "") === login;
+      });
+      var role = rec ? rec.role : (fbEmail === L.firebaseEmailForLogin(ADMIN_LOGIN) ? "admin" : "member");
+      var shared = rec ? !!rec.shared : (role === "admin");
+      user = { email: login, name: (rec && rec.name) || cred.user.email.split("@")[0], role: role, memberId: (rec && rec.memberId) || null };
+      accounts = fbUsers.slice();
+      dataSpace = (rec && rec.spaceId) ? rec.spaceId : (role === "admin" || shared ? "admin" : "u_" + cred.user.uid);
       await loadFirebase();
+      if (!user.memberId && store.members[0]) user.memberId = store.members[0].id;
     } else {
       var users = loadUsers();
-      var found = users.find(function (u) { return u.email === email && u.pass === pass; });
-      if (!found) throw new Error("Email hoặc mật khẩu chưa đúng.");
-      user = { email: found.email, name: found.name, role: found.role, memberId: found.memberId };
-      loadLocal();
+      var found = users.find(function (u) { return L.normalizeLogin(u.login || u.email || "") === login && u.pass === pass; });
+      if (!found) throw new Error("Tên đăng nhập hoặc mật khẩu chưa đúng.");
+      user = { email: found.login, name: found.name, role: found.role, memberId: found.memberId };
+      accounts = users;
+      dataSpace = L.spaceForUser(found);
+      loadLocal(dataSpace);
     }
     try { localStorage.setItem(LS_SESSION, JSON.stringify({ email: user.email })); } catch (e) {}
     showApp();
@@ -182,7 +260,7 @@
   function monthLabel(mk) { var p = mk.split("-"); return "Tháng " + parseInt(p[1], 10) + "/" + p[0]; }
   function renderAll() {
     $("monthLabel").textContent = monthLabel(currentMonth);
-    renderHome(); renderHistory(); renderCategories(); renderMembers(); renderBudgets(); renderFilterOptions();
+    renderHome(); renderHistory(); renderCategories(); renderMembers(); renderBudgets(); renderFilterOptions(); renderAccounts(); updateSpaceLabels();
     $("appVer").textContent = "Sổ thu chi GĐ Fin Rich " + VERSION + " • " + (firebaseMode ? "Firebase" : "Demo localStorage");
     $("loginVer").textContent = "Phiên bản " + VERSION;
   }
@@ -336,6 +414,10 @@
     if (ec) { openCatEdit(ec.dataset.editcat); return; }
     var em = e.target.closest("[data-editmember]");
     if (em) { openMemberEdit(em.dataset.editmember); return; }
+    var sh = e.target.closest("[data-share]");
+    if (sh) { toggleAccountShare(sh.dataset.share); return; }
+    var da = e.target.closest("[data-delaccount]");
+    if (da) { deleteAccount(da.dataset.delaccount); return; }
   });
 
   // ---------- Giao dịch: thêm / sửa ----------
@@ -509,6 +591,80 @@
     await persist(); $("memberSheet").classList.add("hidden"); renderAll(); toast("Đã xóa thành viên.");
   });
 
+  // ---------- Tài khoản đăng nhập (chỉ Quản trị) ----------
+  function listAccounts() {
+    if (firebaseMode) return fbUsers;
+    return accounts && accounts.length ? accounts : loadUsers();
+  }
+  function renderAccounts() {
+    var card = $("accountsCard"); if (!card) return;
+    card.style.display = isAdmin() ? "" : "none";
+    if (!isAdmin()) return;
+    var list = listAccounts();
+    $("accountList").innerHTML = list.map(function (a) {
+      var isA = a.role === "admin";
+      var shareBadge = isA ? '<span class="badge ok">Quản trị</span>'
+        : (a.shared ? '<span class="badge ok">Dùng chung với admin</span>'
+          : '<span class="badge" style="background:#F1F5F9;color:#64748B">Dữ liệu riêng</span>');
+      return '<div class="member-row"><div class="avatar-chip" style="background:#0068FF">' + esc((a.name || a.login || "?").trim().charAt(0).toUpperCase()) + '</div>' +
+        '<div class="nm">' + esc(L.formatLoginDisplay(a.login || a.email || "")) + '<small>' + esc(a.name || "") + ' • ' + (isA ? "Quản trị" : "Thành viên") + '</small></div>' +
+        shareBadge +
+        (isA ? "" : '<button class="mini-btn" data-share="' + esc(a.id) + '">' + (a.shared ? "Tắt chia sẻ" : "Bật chia sẻ") + '</button>') +
+        (isA ? "" : '<button class="mini-btn danger" data-delaccount="' + esc(a.id) + '">Xóa</button>') + '</div>';
+    }).join("") || '<p class="empty">Chưa có tài khoản nào.</p>';
+  }
+  function openAccountNew() {
+    if (!isAdmin()) { toast("Chỉ Quản trị mới thêm tài khoản."); return; }
+    $("accountTitle").textContent = "Thêm tài khoản";
+    $("acctLogin").value = ""; $("acctPass").value = ""; $("acctName").value = ""; $("acctShare").checked = false;
+    $("accountSheet").classList.remove("hidden");
+  }
+  $("addAccountBtn").addEventListener("click", openAccountNew);
+  $("accountClose").addEventListener("click", function () { $("accountSheet").classList.add("hidden"); });
+  $("accountSheet").addEventListener("click", function (e) { if (e.target === $("accountSheet")) $("accountSheet").classList.add("hidden"); });
+  $("accountSave").addEventListener("click", async function () {
+    if (!isAdmin()) return;
+    var login = L.normalizeLogin($("acctLogin").value);
+    if (!login) { toast("Nhập tên đăng nhập (số điện thoại hoặc email)."); return; }
+    var pass = $("acctPass").value || DEFAULT_PASS;
+    if (pass.length < 6) { toast("Mật khẩu ít nhất 6 ký tự."); return; }
+    var list = listAccounts();
+    if (list.some(function (x) { return L.normalizeLogin(x.login || x.email || "") === login; })) { toast("Tên đăng nhập này đã có rồi."); return; }
+    var name = $("acctName").value.trim() || L.formatLoginDisplay(login);
+    var shared = $("acctShare").checked; // mặc định TẮT — admin phải tích chủ động mới chia sẻ
+    var id = uid();
+    var acc = { id: id, login: login, email: login, pass: pass, name: name, role: "member", memberId: store.members[0] ? store.members[0].id : null, shared: shared, spaceId: shared ? "admin" : "u_" + id };
+    accounts = list.concat([acc]);
+    if (firebaseMode) {
+      await saveAccountDoc(acc);
+      toast("Đã tạo tài khoản trong app. Tạo thêm user trên Firebase Auth với email " + L.firebaseEmailForLogin(login) + " / mật khẩu đã đặt thì tài khoản mới đăng nhập được.");
+    } else {
+      saveUsers(accounts);
+      toast("Đã tạo tài khoản " + L.formatLoginDisplay(login) + (shared ? " (dùng chung dữ liệu với admin)." : " (dữ liệu riêng)."));
+    }
+    $("accountSheet").classList.add("hidden"); renderAccounts();
+  });
+  async function toggleAccountShare(id) {
+    if (!isAdmin()) { toast("Chỉ Quản trị mới đổi chia sẻ dữ liệu."); return; }
+    var a = listAccounts().find(function (x) { return String(x.id) === String(id); });
+    if (!a || a.role === "admin") return;
+    a.shared = !a.shared;
+    a.spaceId = a.shared ? "admin" : "u_" + a.id;
+    await persistAccounts();
+    renderAccounts();
+    toast(a.shared ? "Đã bật chia sẻ: tài khoản này dùng chung dữ liệu với admin." : "Đã tắt chia sẻ: tài khoản này dùng dữ liệu riêng từ lần đăng nhập sau.");
+  }
+  async function deleteAccount(id) {
+    if (!isAdmin()) { toast("Chỉ Quản trị mới xóa tài khoản."); return; }
+    var a = listAccounts().find(function (x) { return String(x.id) === String(id); });
+    if (!a || a.role === "admin") { toast("Không xóa được tài khoản quản trị."); return; }
+    if (!confirm("Xóa tài khoản " + L.formatLoginDisplay(a.login || "") + "? Tài khoản đó sẽ không đăng nhập được nữa.")) return;
+    accounts = listAccounts().filter(function (x) { return String(x.id) !== String(id); });
+    if (firebaseMode) { try { await db.collection("users").doc(String(id)).delete(); } catch (e) {} }
+    else saveUsers(accounts);
+    renderAccounts(); toast("Đã xóa tài khoản.");
+  }
+
   // ---------- Ngân sách (nhập xong blur là lưu) ----------
   document.addEventListener("change", async function (e) {
     var b = e.target.closest("[data-budget]");
@@ -548,7 +704,7 @@
     if (newP.length < 6) { toast("Mật khẩu mới ít nhất 6 ký tự."); return; }
     if (firebaseMode && auth && auth.currentUser) {
       try {
-        var cred = firebase.auth.EmailAuthProvider.credential(user.email, oldP);
+        var cred = firebase.auth.EmailAuthProvider.credential(L.firebaseEmailForLogin(user.email), oldP);
         await auth.currentUser.reauthenticateWithCredential(cred);
         await auth.currentUser.updatePassword(newP);
         $("passSheet").classList.add("hidden"); toast("Đã đổi mật khẩu.");
@@ -556,9 +712,9 @@
       return;
     }
     var users = loadUsers();
-    var u = users.find(function (x) { return x.email === user.email; });
+    var u = users.find(function (x) { return L.normalizeLogin(x.login || x.email || "") === L.normalizeLogin(user.email); });
     if (!u || u.pass !== oldP) { toast("Mật khẩu hiện tại chưa đúng."); return; }
-    u.pass = newP; saveUsers(users);
+    u.pass = newP; saveUsers(users); accounts = users;
     $("passSheet").classList.add("hidden"); toast("Đã đổi mật khẩu.");
   });
   $("exportBtn").addEventListener("click", function () {
@@ -598,9 +754,21 @@
   if (firebaseMode && auth) {
     auth.onAuthStateChanged(async function (fbUser) {
       if (fbUser) {
-        user = { email: fbUser.email, name: fbUser.email.split("@")[0], role: fbUser.email === "admin@giadinh.local" ? "admin" : "member", memberId: null };
+        await loadFirebaseUsers();
+        var fbEmail = (fbUser.email || "").toLowerCase();
+        var local = fbEmail.split("@")[0];
+        // Tên đăng nhập tương ứng: số điện thoại thì lấy phần số, email thì giữ nguyên email.
+        var loginKey = /^\d+$/.test(local) ? local : fbEmail;
+        var rec = fbUsers.find(function (x) {
+          return (x.firebaseEmail && x.firebaseEmail.toLowerCase() === fbEmail) ||
+            L.normalizeLogin(x.login || x.email || "") === L.normalizeLogin(loginKey);
+        });
+        var role = rec ? rec.role : (fbEmail === L.firebaseEmailForLogin(ADMIN_LOGIN) ? "admin" : "member");
+        user = { email: rec ? rec.login : loginKey, name: (rec && rec.name) || fbUser.email.split("@")[0], role: role, memberId: (rec && rec.memberId) || null };
+        accounts = fbUsers.slice();
+        dataSpace = (rec && rec.spaceId) ? rec.spaceId : (role === "admin" ? "admin" : "u_" + fbUser.uid);
         await loadFirebase();
-        if (store.members[0]) user.memberId = store.members[0].id;
+        if (!user.memberId && store.members[0]) user.memberId = store.members[0].id;
         showApp();
       } else showLogin();
     });
@@ -609,8 +777,10 @@
       var sess = JSON.parse(localStorage.getItem(LS_SESSION) || "null");
       if (sess && sess.email) {
         var users = loadUsers();
-        var found = users.find(function (u) { return u.email === sess.email; });
-        if (found) { user = { email: found.email, name: found.name, role: found.role, memberId: found.memberId }; loadLocal(); showApp(); return; }
+        var loginKey = L.normalizeLogin(sess.email);
+        if (loginKey === "admin@giadinh.local") loginKey = ADMIN_LOGIN; // migrate phiên admin cũ
+        var found = users.find(function (u) { return L.normalizeLogin(u.login || u.email || "") === loginKey; });
+        if (found) { user = { email: found.login, name: found.name, role: found.role, memberId: found.memberId }; accounts = users; dataSpace = L.spaceForUser(found); loadLocal(dataSpace); showApp(); return; }
       }
     } catch (e) {}
     showLogin();

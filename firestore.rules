@@ -3,7 +3,9 @@ service cloud.firestore {
   match /databases/{database}/documents {
     // Sổ thu chi GĐ Fin Rich — chỉ người đã đăng nhập (thành viên gia đình)
     // mới đọc/ghi dữ liệu. Phân quyền Quản trị / Thành viên nằm ở app.
-    // Collections: transactions, categories, members, budgets, settings
+    // Mỗi document mang spaceId: "admin" (dùng chung với admin) hoặc "u_<id>"
+    // (dữ liệu riêng); app chỉ đọc/ghi đúng spaceId của người đăng nhập.
+    // Collections: transactions, categories, members, budgets, settings, users
     match /transactions/{doc} {
       allow read, write: if request.auth != null;
     }
@@ -17,6 +19,9 @@ service cloud.firestore {
       allow read, write: if request.auth != null;
     }
     match /settings/{doc} {
+      allow read, write: if request.auth != null;
+    }
+    match /users/{doc} {
       allow read, write: if request.auth != null;
     }
   }

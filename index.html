@@ -25,8 +25,8 @@
     <h1>Sổ thu chi GĐ Fin Rich</h1>
     <p class="login-sub">Ghi nhanh mỗi khoản thu chi.<br>Nhìn rõ tiền nhà đi đâu, mỗi tháng.</p>
     <form id="loginForm">
-      <div class="field"><label for="loginEmail">Email</label>
-        <input id="loginEmail" type="email" inputmode="email" autocomplete="username" placeholder="admin@giadinh.local" required>
+      <div class="field"><label for="loginEmail">Tên đăng nhập</label>
+        <input id="loginEmail" type="text" inputmode="text" autocomplete="username" placeholder="0905 040606" required>
       </div>
       <div class="field"><label for="loginPass">Mật khẩu</label>
         <input id="loginPass" type="password" autocomplete="current-password" placeholder="••••••••" required>
@@ -34,7 +34,7 @@
       <p class="err" id="loginErr"></p>
       <button class="btn btn-primary" type="submit">Đăng nhập</button>
     </form>
-    <p class="login-hint">Tài khoản demo: admin@giadinh.local / 123456<br>Thành viên demo: thanhvien@giadinh.local / 123456</p>
+    <p class="login-hint">Quản trị: 0905 040606 / 123456 — Sếp đổi mật khẩu sau lần đăng nhập đầu.<br>Thành viên demo: thanhvien@giadinh.local / 123456</p>
     <p class="login-mode">Chế độ: <b id="loginMode">Demo — lưu trên máy này</b></p>
   </div>
   <p class="ver" id="loginVer"></p>
@@ -58,6 +58,7 @@
         <b id="monthLabel">Tháng 12/2026</b>
         <button id="nextMonth" aria-label="Tháng sau">›</button>
       </div>
+      <div id="spaceBanner" class="space-banner">Đang dùng: Dữ liệu chung với admin</div>
       <div class="hero">
         <div class="lbl">Số dư tháng này</div>
         <div class="balance" id="heroBalance">0<small> đ</small></div>
@@ -129,8 +130,14 @@
         <h2>Tài khoản</h2>
         <div class="set-row"><div><div class="t" id="setEmail">—</div><div class="d" id="setRole">—</div></div>
           <button class="mini-btn" id="logoutBtn">Đăng xuất</button></div>
+        <div class="set-row"><div><div class="t">Dữ liệu đang dùng</div><div class="d" id="spaceLabelSettings">—</div></div></div>
         <div class="set-row"><div><div class="t">Đổi mật khẩu</div><div class="d">Đổi mật khẩu đăng nhập của bạn.</div></div>
           <button class="mini-btn" id="changePassBtn">Đổi</button></div>
+      </div>
+      <div class="card" id="accountsCard">
+        <div class="row"><h2>Tài khoản đăng nhập</h2><button class="mini-btn" id="addAccountBtn">+ Thêm</button></div>
+        <p class="sub">Chỉ Quản trị mới tạo/xóa tài khoản và bật/tắt chia sẻ dữ liệu.</p>
+        <div id="accountList"></div>
       </div>
       <div class="card">
         <div class="row"><h2 class="card-h-ic"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg> Thành viên gia đình</h2><button class="mini-btn" id="addMemberBtn">+ Thêm</button></div>
@@ -213,6 +220,19 @@
     <div class="field"><label>Màu</label><div class="color-row" id="memberColors"></div></div>
     <button class="btn btn-primary btn-block" id="memberSave">Lưu thành viên</button>
     <button class="btn btn-danger btn-block hidden" id="memberDelete" style="margin-top:10px">Xóa thành viên</button>
+  </div>
+</div>
+
+<!-- ===== SHEET: THÊM TÀI KHOẢN ĐĂNG NHẬP ===== -->
+<div id="accountSheet" class="sheet-bg hidden">
+  <div class="sheet">
+    <div class="sheet-head"><div><h2 id="accountTitle">Thêm tài khoản</h2><p class="sub">Tài khoản mới đăng nhập bằng số điện thoại hoặc email.</p></div>
+      <button class="xbtn" id="accountClose" aria-label="Đóng"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button></div>
+    <div class="field"><label>Tên đăng nhập</label><input id="acctLogin" placeholder="VD: 0905 040 606 hoặc email" maxlength="60"></div>
+    <div class="field"><label>Mật khẩu</label><input id="acctPass" type="password" autocomplete="new-password" placeholder="Để trống = 123456"></div>
+    <div class="field"><label>Tên hiển thị</label><input id="acctName" placeholder="VD: Vợ, Mẹ…" maxlength="30"></div>
+    <label class="share-row"><input type="checkbox" id="acctShare"><span><b>Chia sẻ dữ liệu</b><small>Bật: tài khoản này dùng chung dữ liệu thu chi với admin, ghi bên này bên kia thấy ngay. Tắt: tài khoản này dùng dữ liệu riêng, không thấy dữ liệu của admin.</small></span></label>
+    <button class="btn btn-primary btn-block" id="accountSave">Lưu tài khoản</button>
   </div>
 </div>
 

@@ -47,13 +47,47 @@
       return { month: mk, income: s.income, expense: s.expense };
     });
   }
+  // Chuẩn hóa tên đăng nhập: số điện thoại -> 10 số bắt đầu 0
+  // ("0905 040606", "0905040606", "+84905040606" đều -> "0905040606");
+  // email -> chữ thường, giữ nguyên.
+  function normalizeLogin(input) {
+    var s = String(input || "").trim();
+    if (!s) return "";
+    if (s.indexOf("@") !== -1) return s.toLowerCase();
+    var d = s.replace(/[^\d]/g, "");
+    if (d.indexOf("84") === 0 && d.length === 11) d = "0" + d.slice(2);
+    else if (d.length === 9) d = "0" + d;
+    return d;
+  }
+  // Email thật dùng cho Firebase Auth: số điện thoại -> <số>@giadinh.local,
+  // email thì giữ nguyên. Mật khẩu Auth và mật khẩu demo là cùng 1 mật khẩu.
+  function firebaseEmailForLogin(login) {
+    var n = normalizeLogin(login);
+    if (!n) return "";
+    if (n.indexOf("@") !== -1) return n;
+    return n + "@giadinh.local";
+  }
+  // Space dữ liệu của 1 tài khoản: admin và tài khoản được bật "Chia sẻ dữ
+  // liệu" dùng chung space "admin"; tài khoản riêng dùng space của chính nó.
+  function spaceForUser(u) {
+    if (!u) return "admin";
+    if (u.role === "admin") return "admin";
+    if (u.shared) return "admin";
+    if (u.spaceId) return u.spaceId;
+    return "u_" + (u.id || normalizeLogin(u.login || u.email || "user"));
+  }
+  function formatLoginDisplay(login) {
+    var n = normalizeLogin(login);
+    if (/^0\d{9}$/.test(n)) return n.slice(0, 4) + " " + n.slice(4, 7) + " " + n.slice(7);
+    return n;
+  }
   function budgetStatus(spent, limit) {
     limit = Number(limit) || 0;
     if (limit <= 0) return { pct: 0, state: "none" };
     const pct = Math.round((spent / limit) * 100);
     return { pct, state: pct >= 100 ? "over" : pct >= 80 ? "warn" : "ok" };
   }
-  const api = { fmtVND, parseAmount, monthKey, sumByType, filterTx, last6Months, monthTotals, budgetStatus };
+  const api = { fmtVND, parseAmount, monthKey, sumByType, filterTx, last6Months, monthTotals, budgetStatus, normalizeLogin, firebaseEmailForLogin, spaceForUser, formatLoginDisplay };
   root.STCLogic = api;
   if (typeof module !== "undefined" && module.exports) module.exports = api;
 })(typeof window !== "undefined" ? window : globalThis);

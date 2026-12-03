@@ -1,4 +1,4 @@
-/* Sổ thu chi GĐ Fin Rich — v4. Phong cách ZaloPay: xanh dương tươi, mềm mại, mobile-first. */
+/* Sổ thu chi GĐ Fin Rich — v5. Phong cách ZaloPay: xanh dương tươi, mềm mại, mobile-first. */
 :root{
   --bg:#F2F6FF; --card:#FFFFFF; --ink:#0F1E3D; --muted:#64748B; --line:#E6EDF7;
   --blue:#0068FF; --blue-2:#0A84FF; --blue-soft:#E8F1FF; --blue-tint:#EFF5FF;
@@ -169,3 +169,10 @@ canvas.chart{width:100%;max-width:100%;display:block}
 .ver{text-align:center;color:#94A3B8;font-size:13px;margin-top:18px}
 @media (min-width:560px){.cat-grid{grid-template-columns:repeat(5,1fr)}}
 @media (max-width:360px){.hero .balance{font-size:32px}.stat .v{font-size:14px}.cat-grid{grid-template-columns:repeat(3,1fr)}}
+
+/* ---------- v5: nhãn space + nút Chia sẻ dữ liệu ---------- */
+.space-banner{text-align:center;font-size:13px;font-weight:600;color:var(--blue);background:var(--blue-soft);border:1px solid #D3E3FF;border-radius:999px;padding:8px 12px;margin:0 0 12px}
+.share-row{display:flex;gap:12px;align-items:flex-start;background:#F2F6FF;border:1.5px solid var(--line);border-radius:16px;padding:14px;margin-bottom:18px;cursor:pointer}
+.share-row input{width:22px;height:22px;accent-color:#0068FF;margin-top:2px;flex-shrink:0;cursor:pointer}
+.share-row b{display:block;font-size:15px}
+.share-row small{display:block;color:var(--muted);font-size:13px;line-height:1.55;margin-top:3px}
