@@ -1,4 +1,4 @@
-# Sổ Thu Chi Gia Đình — v1
+# Sổ thu chi GĐ Fin Rich — v4
 
 App ghi chép thu chi cá nhân & gia đình, mobile-first, bản web riêng kiểu KOMATI.
 

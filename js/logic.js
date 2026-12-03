@@ -1,4 +1,4 @@
-/* Sổ Thu Chi Gia Đình — hàm tính toán thuần (dùng chung cho app + test Node). */
+/* Sổ thu chi GĐ Fin Rich — hàm tính toán thuần (dùng chung cho app + test Node). */
 (function (root) {
   function fmtVND(n) {
     n = Math.round(Number(n) || 0);

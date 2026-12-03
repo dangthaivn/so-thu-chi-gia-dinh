@@ -1,7 +1,7 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    // Sổ Thu Chi Gia Đình — chỉ người đã đăng nhập (thành viên gia đình)
+    // Sổ thu chi GĐ Fin Rich — chỉ người đã đăng nhập (thành viên gia đình)
     // mới đọc/ghi dữ liệu. Phân quyền Quản trị / Thành viên nằm ở app.
     // Collections: transactions, categories, members, budgets, settings
     match /transactions/{doc} {

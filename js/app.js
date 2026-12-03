@@ -1,12 +1,12 @@
-/* Sổ Thu Chi Gia Đình — v3. Phong cách ZaloPay. Demo = localStorage, có Firebase thật thì dùng Firestore. */
+/* Sổ thu chi GĐ Fin Rich — v4. Phong cách ZaloPay. Demo = localStorage, có Firebase thật thì dùng Firestore. */
 (function () {
   "use strict";
   var L = window.STCLogic;
-  var VERSION = "v3";
+  var VERSION = "v4";
   var LS_DB = "stc_db_v1", LS_USERS = "stc_users_v1", LS_SESSION = "stc_session_v1";
   var ICONS = ["food", "home", "car", "book", "health", "cart", "play", "salary", "briefcase", "gift", "plane", "shirt", "phone", "bolt", "pet", "grad", "idea", "apple", "coffee", "receipt"];
   var ICON_PATHS = {
-    food: '<path d="M7 3v7a2 2 0 0 0 4 0V3"/><path d="M9 3v18"/><path d="M17 3c-2 0-3 2.5-3 5v3h3v10"/><path d="M14 11h4"/>',
+    food: '<path d="M7 3v7a2 2 0 0 0 4 0V3"/><path d="M9 3v18"/><path d="M17 3c-2 0-3 2.5-3 5v4h3v10"/><path d="M14 11h4"/>',
     home: '<path d="M3 9.5 12 3l9 6.5"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/>',
     car: '<path d="M5 11l1.6-4.6A2 2 0 0 1 8.5 5h7a2 2 0 0 1 1.9 1.4L19 11"/><path d="M3 11h18v5a1 1 0 0 1-1 1h-1"/><path d="M5 16v-5"/><circle cx="7.5" cy="17.5" r="1.8"/><circle cx="16.5" cy="17.5" r="1.8"/><path d="M9.3 17.5h5.4"/>',
     book: '<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>',
@@ -183,7 +183,7 @@
   function renderAll() {
     $("monthLabel").textContent = monthLabel(currentMonth);
     renderHome(); renderHistory(); renderCategories(); renderMembers(); renderBudgets(); renderFilterOptions();
-    $("appVer").textContent = "Sổ Thu Chi Gia Đình " + VERSION + " • " + (firebaseMode ? "Firebase" : "Demo localStorage");
+    $("appVer").textContent = "Sổ thu chi GĐ Fin Rich " + VERSION + " • " + (firebaseMode ? "Firebase" : "Demo localStorage");
     $("loginVer").textContent = "Phiên bản " + VERSION;
   }
   function txRow(t) {
