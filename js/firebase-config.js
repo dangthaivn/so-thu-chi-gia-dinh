@@ -28,10 +28,10 @@
  * (dữ liệu lưu trên máy đang dùng, tài khoản quản trị 0905 040606 / 123456).
  */
 var STC_FIREBASE_CONFIG = {
-  apiKey: "PASTE_API_KEY",
-  authDomain: "PASTE_PROJECT_ID.firebaseapp.com",
-  projectId: "PASTE_PROJECT_ID",
-  storageBucket: "PASTE_PROJECT_ID.firebasestorage.app",
-  messagingSenderId: "PASTE_SENDER_ID",
-  appId: "PASTE_APP_ID"
+  apiKey: "AIzaSyBa6efPhyGKZaT5rnIo--0YtjwMKkCyYkQ",
+  authDomain: "so-thu-chi-gia-dinh-6e881.firebaseapp.com",
+  projectId: "so-thu-chi-gia-dinh-6e881",
+  storageBucket: "so-thu-chi-gia-dinh-6e881.firebasestorage.app",
+  messagingSenderId: "191148683137",
+  appId: "1:191148683137:web:d2bd073ff2ebdf962b4280"
 };
