@@ -102,7 +102,7 @@ canvas.chart{width:100%;max-width:100%;display:block}
 /* Filters */
 .filters{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
 .filters select,.filters input{flex:1;min-width:120px;min-height:48px;border:1.5px solid var(--line);border-radius:16px;padding:9px 12px;background:#fff}
-.filters input[type="month"]{min-width:150px}
+.filters input[type="month"]{flex:1 1 100%;min-width:0;font-size:14px;padding:9px 8px}
 .chips{display:flex;gap:8px;margin-bottom:12px}
 .chip{flex:1;min-height:46px;border-radius:999px;border:1.5px solid var(--line);background:#fff;font-weight:700;font-size:14px;color:var(--muted)}
 .chip.on{background:var(--blue);border-color:var(--blue);color:#fff}
