@@ -1,35 +1,35 @@
-/* Sổ thu chi GĐ Fin Rich — v10. Phong cách ZaloPay. Demo = localStorage, có Firebase thật thì dùng Firestore.
+/* Sổ thu chi GĐ Fin Rich — v11. Phong cách ZaloPay. Demo = localStorage, có Firebase thật thì dùng Firestore.
  * Đăng nhập bằng tên đăng nhập (số điện thoại hoặc email). Admin: 0905040606 / 123456 (đổi sau lần đầu).
  * Mỗi tài khoản có 1 dataSpace: admin + tài khoản bật "Chia sẻ dữ liệu" dùng chung space "admin",
  * tài khoản không bật dùng space riêng. Firebase: mọi document mang spaceId, Auth dùng <số>@giadinh.local. */
 (function () {
   "use strict";
   var L = window.STCLogic;
-  var VERSION = "v10";
+  var VERSION = "v11";
   var LS_DB = "stc_db_v1", LS_USERS = "stc_users_v1", LS_SESSION = "stc_session_v1", LS_REMEMBER = "stc_remember_v1";
   var ADMIN_LOGIN = "0905040606"; // tên đăng nhập quản trị (số điện thoại đã chuẩn hóa)
   var DEFAULT_PASS = "123456"; // mật khẩu mặc định cho tài khoản mới + tài khoản demo (Sếp đổi sau)
   var ICONS = ["food", "home", "car", "book", "health", "cart", "play", "salary", "briefcase", "gift", "plane", "shirt", "phone", "bolt", "pet", "grad", "idea", "apple", "coffee", "receipt"];
   var ICON_PATHS = {
-    food: '<path d="M7 3v10a2 2 0 0 0 4 0V3"/><path d="M9 3v18"/><path d="M17 3c-2 0-3 2.5-3 5v4h3v10"/><path d="M14 11h4"/>',
-    home: '<path d="M3 9.5 12 3l9 6.5"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v10"/>',
-    car: '<path d="M5 11l1.6-4.6A2 2 0 0 1 8.5 5h7a2 2 0 0 1 1.9 1.4L19 11"/><path d="M3 11h18v10a1 1 0 0 1-1 1h-1"/><path d="M5 16v-5"/><circle cx="7.5" cy="17.5" r="1.8"/><circle cx="16.5" cy="17.5" r="1.8"/><path d="M9.3 17.5h5.4"/>',
+    food: '<path d="M7 3v11a2 2 0 0 0 4 0V3"/><path d="M9 3v18"/><path d="M17 3c-2 0-3 2.5-3 5v4h3v11"/><path d="M14 11h4"/>',
+    home: '<path d="M3 9.5 12 3l9 6.5"/><path d="M5 10v11h14V10"/><path d="M10 20v-6h4v11"/>',
+    car: '<path d="M5 11l1.6-4.6A2 2 0 0 1 8.5 5h7a2 2 0 0 1 1.9 1.4L19 11"/><path d="M3 11h18v11a1 1 0 0 1-1 1h-1"/><path d="M5 16v-5"/><circle cx="7.5" cy="17.5" r="1.8"/><circle cx="16.5" cy="17.5" r="1.8"/><path d="M9.3 17.5h5.4"/>',
     book: '<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>',
-    health: '<circle cx="12" cy="12" r="9"/><path d="M12 8v10"/><path d="M8 12h8"/>',
+    health: '<circle cx="12" cy="12" r="9"/><path d="M12 8v11"/><path d="M8 12h8"/>',
     cart: '<path d="M6 7h12l1.2 13H4.8L6 7z"/><path d="M9 7a3 3 0 0 1 6 0"/>',
     play: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 4v16"/><path d="M17 4v16"/><path d="M3 9h4"/><path d="M3 15h4"/><path d="M17 9h4"/><path d="M17 15h4"/>',
     salary: '<rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 12h.01"/><path d="M18 12h.01"/>',
     briefcase: '<rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/><path d="M2 13h20"/>',
-    gift: '<rect x="3" y="8" width="18" height="4"/><path d="M5 12v10h14v-8"/><path d="M12 8v12"/><path d="M12 8s-4 .3-4-2.5S12 3.5 12 8z"/><path d="M12 8s4 .3 4-2.5S12 3.5 12 8z"/>',
+    gift: '<rect x="3" y="8" width="18" height="4"/><path d="M5 12v11h14v-8"/><path d="M12 8v12"/><path d="M12 8s-4 .3-4-2.5S12 3.5 12 8z"/><path d="M12 8s4 .3 4-2.5S12 3.5 12 8z"/>',
     plane: '<path d="M17.8 19.2 16 11l3.5-3.5c1.5-1.5 1.5-3 .8-3.8-.8-.8-2.3-.8-3.8.8L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.3c.4-.2.6-.6.5-1.1z"/>',
-    shirt: '<path d="M20.4 3.6 16 2a4 4 0 0 1-8 0L3.6 3.6a2 2 0 0 0-1.5 2.4l1.2 4.8a2 2 0 0 0 2 1.5H6v10h12v-8h.7a2 2 0 0 0 2-1.5l1.2-4.8a2 2 0 0 0-1.5-2.4z"/>',
+    shirt: '<path d="M20.4 3.6 16 2a4 4 0 0 1-8 0L3.6 3.6a2 2 0 0 0-1.5 2.4l1.2 4.8a2 2 0 0 0 2 1.5H6v11h12v-8h.7a2 2 0 0 0 2-1.5l1.2-4.8a2 2 0 0 0-1.5-2.4z"/>',
     phone: '<rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/>',
     bolt: '<path d="M13 2 3 14h7l-1 8 10-12h-7l1-8z"/>',
     pet: '<path d="M12 13.5c-2.6 0-5 1.7-5 3.7 0 1.2 1 2.1 2.2 2.1 1 0 1.7-.6 2.8-.6s1.8.6 2.8.6c1.2 0 2.2-.9 2.2-2.1 0-2-2.4-3.7-5-3.7z"/><circle cx="7" cy="9.5" r="1.3"/><circle cx="11" cy="7.5" r="1.3"/><circle cx="15.5" cy="9.5" r="1.3"/>',
-    grad: '<path d="M22 10 12 5 2 10l10 5 10-5z"/><path d="M6 12.5V17c0 1.7 2.7 3 6 3s6-1.3 6-3v-4.5"/><path d="M22 10v10"/>',
+    grad: '<path d="M22 10 12 5 2 10l10 5 10-5z"/><path d="M6 12.5V17c0 1.7 2.7 3 6 3s6-1.3 6-3v-4.5"/><path d="M22 10v11"/>',
     idea: '<path d="M9 18h6"/><path d="M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.4 1 2.3h6c0-.9.4-1.8 1-2.3A7 7 0 0 0 12 2z"/>',
     apple: '<path d="M12 20c-4 0-6.5-2.5-6.5-6 0-2 .8-4 2-5.5.8-1 1.8-1.5 3-1.3.5.1 1 .4 1.5.4s1-.3 1.5-.4c1.2-.2 2.2.3 3 1.3 1.2 1.5 2 3.5 2 5.5 0 3.5-2.5 6-6.5 6z"/><path d="M12 8c0-2.5 1-4.5 3-5.5"/>',
-    coffee: '<path d="M17 8h1a4 4 0 1 1 0 8h-1"/><path d="M4 8h13v10a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4V8z"/><path d="M7 2.5V5"/><path d="M11 2.5V5"/><path d="M15 2.5V5"/>',
+    coffee: '<path d="M17 8h1a4 4 0 1 1 0 8h-1"/><path d="M4 8h13v11a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4V8z"/><path d="M7 2.5V5"/><path d="M11 2.5V5"/><path d="M15 2.5V5"/>',
     receipt: '<path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1z"/><path d="M8 7h8"/><path d="M8 11h8"/><path d="M8 15h5"/>'
   };
   function iconSvg(key) {
@@ -185,13 +185,22 @@
     if (!store.categories.length) { store = dataSpace === "admin" ? defaultDB() : { transactions: [], categories: defaultCategories(), members: defaultMembers(), budgets: {}, settings: {} }; await saveFirebase(); }
   }
   async function saveFirebase() {
-    // Mọi document đều gắn spaceId của người đăng nhập.
+    // Ghi 1 lần bằng batch thay vì ghi từng document nối nhau — nhanh hơn nhiều.
+    // Trước đây mỗi lần lưu/xóa đều ghi lại toàn bộ kho (mấy chục lần ghi nối nhau)
+    // nên lưu và xóa đều chậm, nút Lưu lại không khóa nên bấm 2 lần là ra 2 giao dịch trùng.
+    var ops = [];
+    function put(col, id, data) { ops.push({ col: col, id: id, data: data }); }
     var txs = store.transactions, cats = store.categories, mems = store.members;
-    for (var i = 0; i < txs.length; i++) { var t = Object.assign({}, txs[i]); var id = t.id; delete t.id; t.spaceId = dataSpace; await db.collection("transactions").doc(id).set(t); }
-    for (var j = 0; j < cats.length; j++) { var c = Object.assign({}, cats[j]); var cid = c.id; delete c.id; c.spaceId = dataSpace; await db.collection("categories").doc(cid).set(c); }
-    for (var k = 0; k < mems.length; k++) { var mm = Object.assign({}, mems[k]); var mid = mm.id; delete mm.id; mm.spaceId = dataSpace; await db.collection("members").doc(mid).set(mm); }
+    for (var i = 0; i < txs.length; i++) { var t = Object.assign({}, txs[i]); var id = t.id; delete t.id; t.spaceId = dataSpace; put("transactions", id, t); }
+    for (var j = 0; j < cats.length; j++) { var c = Object.assign({}, cats[j]); var cid = c.id; delete c.id; c.spaceId = dataSpace; put("categories", cid, c); }
+    for (var k = 0; k < mems.length; k++) { var mm = Object.assign({}, mems[k]); var mid = mm.id; delete mm.id; mm.spaceId = dataSpace; put("members", mid, mm); }
     var keys = Object.keys(store.budgets);
-    for (var n = 0; n < keys.length; n++) { await db.collection("budgets").doc(keys[n]).set({ limit: store.budgets[keys[n]], spaceId: dataSpace }); }
+    for (var n = 0; n < keys.length; n++) { put("budgets", keys[n], { limit: store.budgets[keys[n]], spaceId: dataSpace }); }
+    for (var s = 0; s < ops.length; s += 400) {
+      var batch = db.batch();
+      ops.slice(s, s + 400).forEach(function (op) { batch.set(db.collection(op.col).doc(op.id), op.data); });
+      await batch.commit();
+    }
   }
   async function saveAccountDoc(a) {
     var o = { login: a.login, firebaseEmail: L.firebaseEmailForLogin(a.login), name: a.name, role: a.role, shared: !!a.shared, spaceId: a.spaceId || L.spaceForUser(a), memberId: a.memberId || null };
@@ -471,6 +480,8 @@
   $("txSheet").addEventListener("click", function (e) { if (e.target === $("txSheet")) $("txSheet").classList.add("hidden"); });
   $("fabAdd").addEventListener("click", openTxNew);
   $("txSave").addEventListener("click", async function () {
+    var btn = $("txSave");
+    if (btn.disabled) return;
     var amount = L.parseAmount($("txAmount").value);
     if (!amount || amount <= 0) { toast("Nhập số tiền lớn hơn 0."); return; }
     if (!txForm.categoryId) { toast("Chọn danh mục."); return; }
@@ -482,7 +493,8 @@
     } else {
       store.transactions.push({ id: uid(), type: txForm.type, amount: amount, categoryId: cat.id, categoryName: cat.name, date: $("txDate").value || todayStr(), memberId: mem.id, memberName: mem.name, method: $("txMethod").value, note: $("txNote").value.trim(), owner: user.email, createdAt: Date.now() });
     }
-    await persist();
+    btn.disabled = true; btn.textContent = "Đang lưu…";
+    try { await persist(); } finally { btn.disabled = false; btn.textContent = "Lưu giao dịch"; }
     $("txSheet").classList.add("hidden");
     renderAll(); goto("home");
     toast(txForm.editingId ? "Đã lưu thay đổi." : "Đã ghi giao dịch.");
@@ -490,9 +502,13 @@
   $("txDelete").addEventListener("click", async function () {
     if (!txForm.editingId) return;
     if (!confirm("Xóa giao dịch này? Không khôi phục được.")) return;
+    var btn = $("txDelete");
+    if (btn.disabled) return;
+    btn.disabled = true; btn.textContent = "Đang xóa…";
     store.transactions = store.transactions.filter(function (x) { return x.id !== txForm.editingId; });
     await deleteFirebaseDoc("transactions", txForm.editingId);
     await persist();
+    btn.disabled = false; btn.textContent = "Xóa giao dịch này";
     $("txSheet").classList.add("hidden"); renderAll(); toast("Đã xóa giao dịch.");
   });
 
